@@ -30,3 +30,12 @@
           padding: 12px;
           gap: 0;
     }
+
+    .jqvsiv_toolbar{
+      display: flex;
+      z-index: 9999999999999;
+    }
+
+    .jqvsiv_toolbarButton{
+      z-index: 999999;
+    }

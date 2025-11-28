@@ -65,6 +65,11 @@
       background: #333;
     }
 
+    button i {
+  margin-right: 6px;
+}
+
+
      /* Divider */
     .divider {
       width: 6px;
@@ -191,7 +196,7 @@
   color: var(--primary);
   font-size: 16px;
   padding: 4px 6px;
-  border: 1px solid var(--primary);
+  /* border: 1px solid var(--primary); */
   border-radius: 5px;
   transition: 0.3s;
   text-decoration: none;

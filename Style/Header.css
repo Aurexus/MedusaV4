@@ -181,7 +181,7 @@
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       padding: 12px;
-      width: 120px;
+      width: 150px;
       display: none;
       flex-direction: column;
       z-index: 1000;
@@ -208,7 +208,7 @@
       color: #666;
     }
 
-    .dropdown a {
+    /* .dropdown a {
       text-decoration: none;
       color: var(--text);
       padding: 6px 0;
@@ -219,6 +219,39 @@
     .dropdown a:hover {
       color: var(--primary);
     }
+
+     .dropdown a i {
+      margin-right: 10px;
+      color: #555;
+      width: 20px;
+      text-align: center;
+    } */
+
+    .dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 8px;              /* adds space between icon and text */
+      text-decoration: none;
+      color: var(--text);
+      padding: 6px 0;
+      font-size: 13px;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .dropdown a:hover {
+      color: var(--primary);
+    }
+
+    .dropdown a i {
+      color: #555;
+      font-size: 14px;
+      width: 18px;
+      text-align: center;
+    }
+
+    
+
 
     /* Hamburger */
     .hamburger {

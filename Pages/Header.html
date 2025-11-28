@@ -4,6 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../Style/Header.css">
+  <style>
+    .anomalies-link {
+      position: relative;
+      display: inline-block;
+    }
+
+    .badge { 
+      background-color: #c71209; 
+      color: #fff;
+      border-radius: 50%;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 0 8px rgba(10, 8, 8, 0.938); 
+      animation: pulse 1.5s infinite; 
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 8px rgba(255, 59, 48, 0.7); }
+      50% { transform: scale(1.2); box-shadow: 0 0 12px rgba(255, 59, 48, 0.9); }
+      100% { transform: scale(1); box-shadow: 0 0 8px rgba(255, 59, 48, 0.7); }
+    }
+  </style>
 </head>
 
 <body>
@@ -16,7 +41,6 @@
       <h3>Medusa V4</h3>
     </div>
 
-
     <!-- Hamburger -->
     <div class="hamburger" id="hamburger">
       <span></span>
@@ -26,7 +50,7 @@
 
     <!-- Menu -->
     <div class="menu" id="menu">
-      <a href="Index.html" class="active">Tableau de bord</a>
+      <a href="1.html" class="active">Tableau de bord</a>
       <a href="Image.html">Images</a>
       <a href="Test.html">Test</a>
       <a href="Anomalies.html">Anomalies</a>
@@ -55,11 +79,14 @@
           <strong>Aswathi</strong>
           <small>Admin</small>
         </div>
-        <a href="#">Edit Profile</a>
-        <a href="#">Logout</a>
+        <a href="userprofile.html"><i class="fa-solid fa-file"></i>Edit Profile</a>
+        <a href="#"><i class="fa-solid fa-file"></i>Document</a>
+        <a href="#"><i class="fa-solid fa-triangle-exclamation"></i>Anomalies<span class="badge" id="anomalyCount">0</span></a>
+        <a href="#"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
       </div>
     </div>
   </nav>
 
+  <script src="../Script/header.js"></script>
 </body>
 </html>

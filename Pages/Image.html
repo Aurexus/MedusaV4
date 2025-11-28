@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Image Gallery</title>
+  <title>Image Gallery with OCR Progress</title>
 
   <!-- jQuery -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -14,35 +14,328 @@
   <!-- Very Simple Image Viewer -->
   <link rel="stylesheet" href="https://meshesha.github.io/verySimpleImageViewer/css/ImageViewer.css" />
   <script src="https://meshesha.github.io/verySimpleImageViewer/js/jquery.verySimpleImageViewer.js"></script>
+
+  <!-- Your existing CSS -->
   <link rel="stylesheet" href="../Style/Header.css">
   <link rel="stylesheet" href="../Style/Main.css">
   <link rel="stylesheet" href="../Style/Image.css">
+
+  <style>
+    /* --- Folder item --- */
+    .folder-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      border-bottom: 1px rgba(128, 128, 128, 0.13) solid;
+    }
+
+    .folder-item:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .folder-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12px;
+    }
+
+    .folder-name i.fa-folder {
+      margin-right: 6px;
+    }
+
+    .folder-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .folder-actions i {
+      font-size: 1em;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .folder-actions i:hover {
+      color: #333;
+    }
+
+    /* Progress bar */
+    .folder-progress {
+      position: absolute;
+      bottom: 2px;
+      left: 10px;
+      right: 10px;
+      height: 4px;
+      background: #eee;
+      border-radius: 2px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .folder-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4b4cff, #00c6ff);
+      transition: width 0.2s ease;
+    }
+
+    /* --- Image item --- */
+    .image-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      margin-bottom: 2px;
+      border-radius: 4px;
+      transition: background 0.2s ease;
+      border-bottom: 1px rgba(128, 128, 128, 0.13) solid;
+    }
+
+    .image-item:hover {
+      background: rgba(0,0,0,0.03);
+    }
+
+    .image-name {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .image-name img {
+      margin-right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+    }
+
+    .image-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .image-actions i {
+      font-size: 1.1em;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .image-actions i:hover {
+      color: #333;
+    }
+
+    .image-actions .active {
+      color: #f5a623;
+    }
+  </style>
 </head>
 <body>
-
+  
   <div id="header-container">Header Area</div>
 
   <main>
     <div class="content-area">
-
       <!-- Folder Panel -->
       <div class="left-panel folder-panel" id="left1">
         <div class="image-header">
-            <h3><i class="fas fa-folder-open"></i> Folders (11)</h3>
+            <h3>
+              <i class="fas fa-folder-open"></i> Dossiers (22)
+            </h3>
         </div>
         
         <div class="folder-list">
-          <div class="folder-item"><i class="fas fa-folder"></i> Nature</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Architecture</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Animals</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Travel</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Portraits</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Abstract</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Food</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Sports</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Cars</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Flowers</div>
-          <div class="folder-item"><i class="fas fa-folder"></i> Others</div>
+          <!-- Example Folder Items -->
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 01FA_020000-024499</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 02FA_024500-028799</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 03FA_028800-030399</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 04FA_030400-039999</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 05FA_100000-109999</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 06FA_110000-114000</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 07FA_114001-115xxx</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 08FA_115xxx-117539</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 09FA_117540-119999</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 10FA_120000-124799</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 11FA_124800-126349</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 12FA_126350-128199</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 13FA_128200-129499</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 14FA_129500-130999</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 15FA_131000-132999</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 16FA_133000-135281</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 17FL1_500000-503000</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 18FL2_503003-504067</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 19FM_M0001-M2500</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 20FM_M2501-M5699</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 21FM_M5745-M6310</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <div class="folder-item">
+            <span class="folder-name"><i class="fas fa-folder"></i> 22FM_M5745-M6310</span>
+            <div class="folder-actions">
+              <i class="fas fa-clock folder-ocr"></i>
+              <i class="fas fa-download folder-download"></i>
+            </div>
+            <div class="folder-progress"><div class="folder-progress-bar"></div></div>
+          </div>
+          <!-- Repeat for all folders -->
         </div>
       </div>
 
@@ -54,24 +347,372 @@
             <h3><i class="fas fa-images"></i> Images (334)</h3>
             <select class="image-filter">
                 <option value="all">Toutes</option>
-                <option value="jpg">JPG</option>
-                <option value="png">PNG</option>
-                <option value="gif">GIF</option>
-                <option value="svg">SVG</option>
+                <option value="jpg">Favoris</option>
             </select>
         </div>
         
         <div class="image-list">
-          <div class="image-item"><img src="https://placehold.co/40x40/4b4cff/fff"/> image_001.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/ffaa00/fff"/> image_002.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/ff3366/fff"/> image_003.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/00cc88/fff"/> image_004.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/0099ff/fff"/> image_005.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/6600ff/fff"/> image_006.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/cc33cc/fff"/> image_007.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/ff6600/fff"/> image_008.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/44aa44/fff"/> image_009.jpg</div>
-          <div class="image-item"><img src="https://placehold.co/40x40/999999/fff"/> image_010.jpg</div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/4b4cff/fff"/>
+              01FA_020000-024499_0001.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ff3366/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/00cc88/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/0099ff/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/6600ff/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/cc33cc/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ff6600/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/44aa44/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/999999/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/999999/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <div class="image-item">
+            <div class="image-name">
+              <img src="https://placehold.co/20x20/ffaa00/fff"/>
+              01FA_020000-024499_0002.jpg
+            </div>
+            <div class="image-actions">
+              <i class="fas fa-download"></i>
+              <i class="fas fa-bookmark"></i>
+            </div>
+          </div>
+          <!-- Repeat for all images -->
         </div>
       </div>
 
@@ -80,8 +721,6 @@
       <!-- Right Panel (Image Viewer) -->
       <div class="right-panel">
         <div id="your_div_image_container"></div>
-
-        <!-- Thumbnail Pagination -->
         <div class="thumbnail-gallery-wrapper">
           <button class="thumb-nav thumb-prev">&#10094;</button>
           <div class="thumbnail-gallery" id="thumbnailGallery"></div>
@@ -93,9 +732,76 @@
 
   <div id="footer-container">Footer Area</div>
 
+  <!-- JS files -->
   <script src="../Script/ImageDivider.js"></script>
   <script src="../Script/ImageGallery.js"></script>
   <script src="../Script/header.js"></script>
   <script src="../Script/Footer.js"></script>
+
+  <!-- OCR + Icon Click Logic -->
+  <script>
+  $(document).ready(function(){
+    // --- Folder OCR Progress ---
+    $(".folder-item").each(function(){
+      const folderName = $(this).find(".folder-name").text().trim();
+
+      if(localStorage.getItem(folderName) === "completed"){
+        $(this).find(".folder-ocr")
+               .removeClass("fa-clock")
+               .addClass("fa-check")
+               .css("color","green");
+      }
+    });
+
+    $(".folder-ocr").on("click", function(e){
+      e.stopPropagation();
+      const $status = $(this);
+      const $folder = $status.closest(".folder-item");
+      const folderName = $folder.find(".folder-name").text().trim();
+
+      if($status.hasClass("fa-check")) return;
+
+      const $progressContainer = $folder.find(".folder-progress");
+      const $progressBar = $folder.find(".folder-progress-bar");
+      let progress = 0;
+
+      $progressContainer.show();
+
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 20) + 10;
+        if(progress > 100) progress = 100;
+        $progressBar.css("width", progress + "%");
+
+        if(progress >= 100){
+          clearInterval(interval);
+          setTimeout(() => {
+            $progressContainer.hide();
+            $progressBar.css("width", "0%");
+            $status.removeClass("fa-clock").addClass("fa-check").css("color","green");
+            localStorage.setItem(folderName, "completed");
+          }, 300);
+        }
+      }, 400);
+    });
+
+    // --- Folder download ---
+    $(".folder-download").on("click", function(e){
+      e.stopPropagation();
+      const folderName = $(this).closest(".folder-item").find(".folder-name").text();
+      alert("Download folder: " + folderName);
+    });
+
+    // --- Image actions ---
+    $(".image-actions .fa-download").on("click", function(e){
+      e.stopPropagation();
+      alert("Downloading image...");
+    });
+
+    $(".image-actions .fa-bookmark").on("click", function(e){
+      e.stopPropagation();
+      $(this).toggleClass("active");
+    });
+  });
+  </script>
 </body>
 </html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Image Gallery with OCR & AI Toolbar</title>
+
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+
+  <!-- Very Simple Image Viewer -->
+  <link rel="stylesheet" href="https://meshesha.github.io/verySimpleImageViewer/css/ImageViewer.css" />
+  <script src="https://meshesha.github.io/verySimpleImageViewer/js/jquery.verySimpleImageViewer.js"></script>
+
+  <!-- Your existing CSS -->
+  <link rel="stylesheet" href="../Style/Header.css">
+  <link rel="stylesheet" href="../Style/Main.css">
+  <link rel="stylesheet" href="../Style/Image.css">
+
+  <style>
+    /* Folder Items */
+    .folder-item { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; margin-bottom: 4px; border-radius: 6px; cursor: pointer; border-bottom: 1px rgba(128,128,128,0.13) solid; }
+    .folder-item:hover { background: rgba(0,0,0,0.05); }
+    .folder-name { flex: 1; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+    .folder-name i.fa-images { margin-right: 6px; color: #333; }
+    .folder-progress { position: absolute; bottom: 2px; left: 10px; right: 10px; height: 4px; background: #eee; border-radius: 2px; overflow: hidden; display: none; }
+    .folder-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg,#4b4cff,#00c6ff); transition: width 0.2s ease; }
+
+    /* Image Panel Cards */
+    .image-list-card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 15px 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .image-list-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .image-header-card {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .image-title-card {
+      font-size: 20px;
+      color: #222;
+      margin: 0;
+    }
+    .image-description-card {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    .image-meta-card {
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+    .image-meta-card .meta-label-card {
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .image-meta-card ul {
+      margin: 0;
+      padding-left: 20px;
+      list-style-type: disc;
+      color: #555;
+    }
+    .image-meta-card ul li {
+      margin-bottom: 6px;
+    }
+
+    /* AI Frame Button in Right Panel */
+    .ai-frame-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 50px;
+      height: 50px;
+      z-index: 9999;
+      /* background-color: darkblue; */
+      background-color:white;
+      border-radius: 50%;
+    }
+    .ai-frame-btn img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      /* border: 2px solid #007bff; */
+      
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      /* background-color: darkblue; */
+    }
+    .ai-frame-btn img:hover {
+      transform: scale(1.1);
+    }
+    .ai-apps-frame {
+      position: absolute;
+      top: 60px; /* below main icon */
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      display: none;
+    }
+    .ai-apps-frame .ai-app {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      cursor: pointer;
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .ai-apps-frame .ai-app img {
+      width: 70%;
+      height: 70%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .ai-apps-frame .ai-app span {
+      position: absolute;
+      right: 55px;
+      background: darkblue;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .ai-apps-frame .ai-app:hover span {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="header-container">Header Area</div>
+
+  <main>
+    <div class="content-area" style="position: relative;">
+      <!-- Folder Panel -->
+      <div class="left-panel folder-panel" id="left1">
+        <div class="image-header"><h3><i class="fas fa-folder-open"></i> Images (22)</h3></div>
+        <div class="folder-list">
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 01FA_020000-024499</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 02FA_024500-028799</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 03FA_028800-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 04FA_021101-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 05FA_021202-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 06FA_021303-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 07FA_021404-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 08FA_021505-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 09FA_021606-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 10FA_021707-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 11FA_021808-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 12FA_021909-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 13FA_022010-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 14FA_022111-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 15FA_022212-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 16FA_022313-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 17FA_022414-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 18FA_022515-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 19FA_022616-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 20FA_022717-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 21FA_022818-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 22FA_022919-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 23FA_023020-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 24FA_023121-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 25FA_023222-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 26FA_023323-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 27FA_023424-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 28FA_023525-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 29FA_023626-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 30FA_023727-030399</span></div>
+          <div class="folder-item"><span class="folder-name"><i class="fas fa-images"></i> 31FA_023828-030399</span></div>
+        </div>
+      </div>
+
+      <div class="divider" id="divider1"></div>
+
+      <!-- Image Panel -->
+      <div class="left-panel image-panel" id="left2">
+        <div class="image-header"><h3><i class="fas fa-images"></i> Images Description</h3></div>
+        <div class="image-list image-list-card">
+          <h4 class="image-title-card" style="text-align: center;">MAM'ZELL' MARIE OU ON N'EN MEURT PAS!</h4>
+          <h6 style="text-align: center;">ROMANCE</h6>
+          <h4 style="text-align: center;">de M. Amédée Boudin.</h4>
+          <h6 style="text-align: center;">(MUSIQUE A FAIRE.)</h6>
+          <p>1<sup>er</sup>.</p>
+          <p class="image-description-card">Pour vous aimer, mam'zell' Marie,Je l'sens bien là z'y n'faut qu'un cœur,Plein de votre image chérie,Qui n'rêv'toujours qu'à vot'bonheur,Qui rêve et prie !Vous vous moquez de mon amour,Et tous les soirs à la veillée,J'voyons pus souvent qu'à mon tourPar vous ma constance raillée.Ah ! j'n'ons point l'air si déluréQue l'voisin PierreQu'a su vous plaire;Je n'somm's point biau, c'est encor vrai.Pour vous aimer, etc.</p>
+          <div class="image-meta-card">
+            <span class="meta-label-card">MetaData:</span>
+            <ul style="min-height: 120px;">
+             
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" id="divider2"></div>
+
+      <!-- Right Panel -->
+      <div class="right-panel" style="position: relative;">
+        <div id="your_div_image_container"></div>
+        <div class="thumbnail-gallery-wrapper">
+          <button class="thumb-nav thumb-prev">&#10094;</button>
+          <div class="thumbnail-gallery" id="thumbnailGallery"></div>
+          <button class="thumb-nav thumb-next">&#10095;</button>
+        </div>
+
+        <!-- AI Frame Button -->
+        <div class="ai-frame-btn">
+          <img src="../Images/Ai.png" alt="AI" />
+          <div class="ai-apps-frame">
+            <div class="ai-app" data-app="midjourney">
+              <img src="../Images/midjourney.png" alt="MidJourney">
+              <span>MidJourney</span>
+            </div>
+            <div class="ai-app" data-app="picarta">
+              <img src="../Images/picarta.png" alt="Picarta">
+              <span>Picarta</span>
+            </div>
+            <div class="ai-app" data-app="google-lens">
+              <img src="../Images/google-lens.png" alt="Google Lens">
+              <span>Google Lens</span>
+            </div>
+            <div class="ai-app" data-app="gpt">
+              <img src="../Images/ChatGPT.jpg" alt="GPT">
+              <span>GPT</span>
+            </div>
+            <div class="ai-app" data-app="google-vision">
+              <img src="../Images/google-vision.png" alt="Google Vision">
+              <span>Google Vision</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container">Footer Area</div>
+
+  <!-- AI Modal -->
+  <div id="aiAppModal" class="ai-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:2000;">
+    <div class="ai-modal-content" style="background:white; border-radius:12px; width:80%; height:80%; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 5px 20px rgba(0,0,0,0.3);">
+      <span class="ai-modal-close" style="align-self:flex-end; padding:10px 16px; font-size:22px; cursor:pointer; color:#555;">&times;</span>
+      <iframe id="aiAppFrame" src="" frameborder="0" style="flex:1; width:100%; height:100%;"></iframe>
+    </div>
+  </div>
+
+  <!-- OCR + Icon Logic -->
+  <script>
+    $(document).ready(function(){
+      $(".folder-item").each(function(){
+        const folderName = $(this).find(".folder-name").text().trim();
+        if(localStorage.getItem(folderName) === "completed"){
+          $(this).find(".folder-ocr").removeClass("fa-clock").addClass("fa-check").css("color","green");
+        }
+      });
+
+      $(".folder-ocr").on("click", function(e){
+        e.stopPropagation();
+        const $status = $(this);
+        const $folder = $status.closest(".folder-item");
+        const folderName = $folder.find(".folder-name").text().trim();
+        if($status.hasClass("fa-check")) return;
+
+        const $progressContainer = $folder.find(".folder-progress");
+        const $progressBar = $folder.find(".folder-progress-bar");
+        let progress = 0;
+        $progressContainer.show();
+        const interval = setInterval(() => {
+          progress += Math.floor(Math.random() * 20) + 10;
+          if(progress > 100) progress = 100;
+          $progressBar.css("width", progress + "%");
+          if(progress >= 100){
+            clearInterval(interval);
+            setTimeout(() => {
+              $progressContainer.hide();
+              $progressBar.css("width", "0%");
+              $status.removeClass("fa-clock").addClass("fa-check").css("color","green");
+              localStorage.setItem(folderName, "completed");
+            }, 300);
+          }
+        }, 400);
+      });
+    });
+  </script>
+
+  <!-- AI Scripts -->
+  <script>
+    $(document).ready(function(){
+      const aiApps = {
+        "midjourney": "https://yourdomain.com/ai/midjourney.html",
+        "picarta": "https://yourdomain.com/ai/picarta.html",
+        "google-lens": "https://yourdomain.com/ai/google-lens.html",
+        "describe": "https://yourdomain.com/ai/describe.html",
+        "gpt": "https://yourdomain.com/ai/gpt.html",
+        "google-vision": "https://yourdomain.com/ai/google-vision.html"
+      };
+
+      // Toggle AI apps
+      $(".ai-frame-btn img").on("click", function(){
+        $(".ai-apps-frame").slideToggle(150);
+      });
+
+      $(".ai-app").on("click", function(){
+        const appType = $(this).data("app");
+        $("#aiAppFrame").attr("src", aiApps[appType] || "");
+        $("#aiAppModal").fadeIn(200);
+      });
+
+      $(".ai-modal-close, .ai-modal").on("click", function(e){
+        if (e.target !== this) return;
+        $("#aiAppModal").fadeOut(200);
+        $("#aiAppFrame").attr("src", "");
+      });
+    });
+  </script>
+
+  <!-- JS files -->
+  <script src="../Script/ImageDivider.js"></script>
+  <script src="../Script/ImageGallery.js"></script>
+  <script src="../Script/header.js"></script>
+  <script src="../Script/Footer.js"></script>
+</body>
+</html>

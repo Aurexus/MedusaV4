@@ -2,7 +2,7 @@
     $(document).ready(function() {
       $('#myTable').DataTable({
          orderClasses: false,
-        pageLength: 15,
+        pageLength: 14,
         lengthMenu: [15, 50, 100, 250],
         stripeClasses: [], // remove striping
         language: {
